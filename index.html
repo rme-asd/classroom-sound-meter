@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classroom Sound Meter</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='16' y='4' width='32' height='56' rx='10' fill='%231e293b' stroke='%23334155' stroke-width='2'/%3E%3Ccircle cx='32' cy='16' r='6.5' fill='%23ef4444'/%3E%3Ccircle cx='32' cy='32' r='6.5' fill='%23facc15'/%3E%3Ccircle cx='32' cy='48' r='6.5' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f1ea;
+      background-image: radial-gradient(#e2ddd2 1px, transparent 1px);
+      background-size: 24px 24px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-kid {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Stoplight Casing & Realistic Lenses */
+    .stoplight-housing {
+      background: linear-gradient(145deg, #2b2f36, #1c1f24);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.12),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.5);
+      border: 4px solid #373c45;
+    }
+
+    .light-socket {
+      background: #111317;
+      box-shadow:
+        inset 0 8px 16px rgba(0, 0, 0, 0.85),
+        0 2px 3px rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    /* Visor hood effect at top of each socket */
+    .light-socket::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 8%;
+      right: 8%;
+      height: 22%;
+      border-top: 6px solid #262a30;
+      border-radius: 50% 50% 0 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .lamp {
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle lens texture */
+    .lamp::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+      background-size: 8px 8px;
+      opacity: 0.35;
+      border-radius: 9999px;
+    }
+
+    /* Inactive states */
+    .lamp-red-off {
+      background: radial-gradient(circle at 35% 35%, #4a1919, #240a0a);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.8);
+      opacity: 0.65;
+    }
+
+    .lamp-yellow-off {
+      background: radial-gradient(circle at 35% 35%, #4a3b12, #241b06);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.8);
+      opacity: 0.65;
+    }
+
+    .lamp-green-off {
+      background: radial-gradient(circle at 35% 35%, #124228, #072113);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.8);
+      opacity: 0.65;
+    }
+
+    /* Active Glowing States */
+    .lamp-red-on {
+      background: radial-gradient(circle at 35% 30%, #ff7b7b, #ef4444 55%, #b91c1c 100%);
+      box-shadow:
+        0 0 35px 10px rgba(239, 68, 68, 0.75),
+        0 0 80px 25px rgba(239, 68, 68, 0.35),
+        inset 0 2px 10px rgba(255, 255, 255, 0.75);
+      transform: scale(1.03);
+      opacity: 1;
+    }
+
+    .lamp-yellow-on {
+      background: radial-gradient(circle at 35% 30%, #fef08a, #facc15 55%, #ca8a04 100%);
+      box-shadow:
+        0 0 35px 10px rgba(250, 204, 21, 0.75),
+        0 0 80px 25px rgba(250, 204, 21, 0.35),
+        inset 0 2px 10px rgba(255, 255, 255, 0.8);
+      transform: scale(1.03);
+      opacity: 1;
+    }
+
+    .lamp-green-on {
+      background: radial-gradient(circle at 35% 30%, #86efac, #22c55e 55%, #15803d 100%);
+      box-shadow:
+        0 0 35px 10px rgba(34, 197, 94, 0.75),
+        0 0 80px 25px rgba(34, 197, 94, 0.35),
+        inset 0 2px 10px rgba(255, 255, 255, 0.75);
+      transform: scale(1.03);
+      opacity: 1;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #334155;
+      margin-top: -6px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      border: 2px solid #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 overflow-x-hidden">
+
+  <!-- Top Navigation & Teacher Controls -->
+  <header class="w-full px-4 sm:px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3 z-20">
+    <!-- App Brand / Status Pill -->
+    <div class="flex items-center gap-2.5 bg-white/85 backdrop-blur-sm px-4 py-2 rounded-2xl shadow-sm border border-slate-200/80">
+      <span id="micStatusDot" class="w-3 h-3 rounded-full bg-slate-400"></span>
+      <span class="font-kid font-semibold text-slate-700 text-base sm:text-lg tracking-wide">Classroom Sound Meter</span>
+    </div>
+
+    <!-- Preset Mode Switcher (Quiet Time, Teaching Time, Group Work) -->
+    <div class="flex items-center bg-white/90 backdrop-blur-sm p-1.5 rounded-2xl shadow-sm border border-slate-200/80 gap-1 sm:gap-1.5" role="group" aria-label="Classroom Activity Mode">
+      <button id="mode-quiet" onclick="setMode('quiet')" class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+        <span>🤫</span>
+        <span>Quiet Time</span>
+      </button>
+      <button id="mode-teaching" onclick="setMode('teaching')" class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+        <span>👩‍🏫</span>
+        <span>Teaching Time</span>
+      </button>
+      <button id="mode-group" onclick="setMode('group')" class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+        <span>🗣️</span>
+        <span>Group Work</span>
+      </button>
+    </div>
+
+    <!-- Discreet Teacher Settings Button -->
+    <button onclick="openSettings()" class="bg-white/85 hover:bg-white text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-2xl shadow-sm border border-slate-200/80 text-xs sm:text-sm font-medium transition-all flex items-center gap-2" title="Teacher Settings & Calibration">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span class="hidden sm:inline">Teacher Settings</span>
+    </button>
+  </header>
+
+  <!-- Main Centerpiece Stoplight Area -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 py-2 sm:py-4 relative">
+    
+    <!-- Stoplight & Kid-Friendly Banner Container -->
+    <div class="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 w-full max-w-4xl">
+      
+      <!-- Vertical Stoplight Housing -->
+      <div class="stoplight-housing rounded-[3rem] p-5 sm:p-6 flex flex-col items-center justify-between gap-5 sm:gap-6 w-48 sm:w-56 md:w-60 shrink-0">
+        
+        <!-- RED LIGHT (Top) -->
+        <div class="light-socket w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full p-2.5 flex items-center justify-center">
+          <div id="lamp-red" class="lamp lamp-red-off w-full h-full rounded-full"></div>
+        </div>
+
+        <!-- YELLOW LIGHT (Middle) -->
+        <div class="light-socket w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full p-2.5 flex items-center justify-center">
+          <div id="lamp-yellow" class="lamp lamp-yellow-off w-full h-full rounded-full"></div>
+        </div>
+
+        <!-- GREEN LIGHT (Bottom) -->
+        <div class="light-socket w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full p-2.5 flex items-center justify-center">
+          <div id="lamp-green" class="lamp lamp-green-on w-full h-full rounded-full"></div>
+        </div>
+
+      </div>
+
+      <!-- Kid-Friendly Status Card (No Fluctuating Numbers!) -->
+      <div id="statusCard" class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-emerald-400 w-full max-w-md text-center transition-all duration-500">
+        <div id="statusBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-4">
+          <span id="statusModeLabel">Teaching Time</span>
+        </div>
+
+        <div id="statusIcon" class="text-5xl sm:text-6xl mb-3 transition-transform duration-300">🌟</div>
+
+        <h1 id="statusTitle" class="font-kid text-3xl sm:text-4xl font-bold text-emerald-700 mb-2 leading-tight">
+          Great Job!
+        </h1>
+
+        <p id="statusSubtitle" class="text-slate-600 text-lg sm:text-xl font-medium leading-relaxed">
+          Our classroom is at the right volume. Keep up the awesome focus!
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="w-full text-center py-2.5 px-4 text-xs text-slate-400">
+    Real-time classroom volume indicator
+  </footer>
+
+  <!-- Start / Microphone Permission Welcome Overlay -->
+  <div id="welcomeOverlay" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 text-center">
+      <div class="w-20 h-20 mx-auto mb-5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center gap-1.5 shadow-inner">
+        <span class="w-4 h-4 rounded-full bg-red-500 shadow"></span>
+        <span class="w-4 h-4 rounded-full bg-amber-400 shadow"></span>
+        <span class="w-4 h-4 rounded-full bg-emerald-500 shadow"></span>
+      </div>
+
+      <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 mb-2">
+        Classroom Sound Meter
+      </h2>
+      <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
+        Designed for elementary classrooms. The stoplight responds in <strong>real time</strong> to the room’s volume using simple colors—keeping kids focused without distracting numbers.
+      </p>
+
+      <!-- Error Banner (Hidden unless mic fails) -->
+      <div id="micErrorBox" class="hidden mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-left text-sm text-red-800">
+        <p class="font-semibold mb-1">Microphone Access Needed</p>
+        <p id="micErrorText" class="text-red-700 text-xs leading-relaxed">
+          Please allow microphone access in your browser so the stoplight can hear the room. You can also test the app using Demo Simulation Mode below.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <button id="startBtn" onclick="startAudioMonitoring()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-2xl shadow-lg shadow-emerald-600/25 transition-all text-base flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <span>Start Classroom Sound Meter</span>
+        </button>
+
+        <button onclick="startDemoMode()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3.5 px-5 rounded-2xl transition-all text-sm">
+          Try Demo Mode
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Settings & Calibration Drawer / Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm flex justify-end transition-opacity">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col justify-between overflow-y-auto">
+      
+      <!-- Drawer Header -->
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div>
+          <h2 class="font-kid text-xl font-bold text-slate-800">Teacher Settings & Calibration</h2>
+          <p class="text-xs text-slate-500">Hidden from students during normal display</p>
+        </div>
+        <button onclick="closeSettings()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors" aria-label="Close Settings">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Content -->
+      <div class="p-5 sm:p-6 space-y-6 flex-1">
+
+        <!-- Live Calibration Meter (Only Visible to Teacher Here!) -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Calibration Meter</span>
+            <span id="calibrationSourceBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Live Mic</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+              <div class="text-[11px] text-slate-400 font-medium">Instant Room Level</div>
+              <div class="text-2xl font-bold text-slate-800"><span id="liveDbReadout">--</span> <span class="text-xs font-normal text-slate-400">dB</span></div>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+              <div class="text-[11px] text-slate-400 font-medium">Smoothed Level</div>
+              <div class="text-2xl font-bold text-indigo-600"><span id="smoothedDbReadout">--</span> <span class="text-xs font-normal text-slate-400">dB</span></div>
+            </div>
+          </div>
+
+          <!-- Live Visual Bar -->
+          <div class="relative w-full h-4 bg-slate-200 rounded-full overflow-hidden mb-1">
+            <div id="calLiveBar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%;"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+            <span>30 dB (Whisper)</span>
+            <span>65 dB (Talking)</span>
+            <span>100 dB (Loud)</span>
+          </div>
+        </div>
+
+        <!-- Threshold Sliders for Active Mode -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">
+              Thresholds for: <span id="settingsModeName" class="text-indigo-600">Teaching Time</span>
+            </h3>
+            <span class="text-xs text-slate-400">Switch modes at top</span>
+          </div>
+
+          <!-- Yellow Threshold -->
+          <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/70">
+            <div class="flex justify-between items-center mb-1">
+              <label for="yellowSlider" class="text-sm font-semibold text-amber-900 flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+                Yellow Light Starts At
+              </label>
+              <span class="text-sm font-bold text-amber-800"><span id="yellowValueDisplay">60</span> dB</span>
+            </div>
+            <input id="yellowSlider" type="range" min="35" max="90" value="60" oninput="handleThresholdChange()" class="w-full" />
+            <p class="text-[11px] text-amber-700/80 mt-1">Green stays on below this level.</p>
+          </div>
+
+          <!-- Red Threshold -->
+          <div class="bg-red-50/60 p-4 rounded-2xl border border-red-200/70">
+            <div class="flex justify-between items-center mb-1">
+              <label for="redSlider" class="text-sm font-semibold text-red-900 flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
+                Red Light Starts At
+              </label>
+              <span class="text-sm font-bold text-red-800"><span id="redValueDisplay">70</span> dB</span>
+            </div>
+            <input id="redSlider" type="range" min="40" max="98" value="70" oninput="handleThresholdChange()" class="w-full" />
+            <p class="text-[11px] text-red-700/80 mt-1">Triggers "Too Loud" when the room volume reaches this level.</p>
+          </div>
+        </div>
+
+        <!-- Gentle Chime & Simulation Options -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <h3 class="text-sm font-bold text-slate-800">Classroom Audio & Testing</h3>
+
+          <!-- Chime Toggle -->
+          <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+            <div>
+              <div class="text-sm font-semibold text-slate-800">Gentle Red-Light Chime</div>
+              <div class="text-xs text-slate-500">Plays a soft bell when light turns Red</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="chimeToggle" class="sr-only peer" onchange="savePreferences()">
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+            </label>
+          </div>
+
+          <button onclick="playGentleChime()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+            <span>🔔</span>
+            <span>Test Gentle Chime Sound</span>
+          </button>
+
+          <!-- Demo Mode Toggle -->
+          <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+            <div>
+              <div class="text-sm font-semibold text-slate-800">Demo Simulation Mode</div>
+              <div class="text-xs text-slate-500">Simulate classroom noise without a mic</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="demoToggle" class="sr-only peer" onchange="toggleDemoFromSettings()">
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="p-5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-3">
+        <button onclick="resetDefaults()" class="text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors">
+          Reset Default Thresholds
+        </button>
+        <button onclick="closeSettings()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Classroom Sound Meter Application
+     * - Captures ambient audio via Web Audio API in real time
+     * - Uses exponential smoothing + brief anti-flicker hold so lights transition smoothly
+     * - Keeps all decibel numbers hidden from students on the main display
+     * - Supports Quiet Time, Teaching Time, and Group Work presets
+     */
+
+    // Default Preset Configurations
+    const DEFAULT_CONFIG = {
+      activeMode: 'teaching',
+      chimeEnabled: false,
+      presets: {
+        quiet: {
+          name: 'Quiet Time',
+          yellow: 48,
+          red: 58
+        },
+        teaching: {
+          name: 'Teaching Time',
+          yellow: 60,
+          red: 70
+        },
+        group: {
+          name: 'Group Work',
+          yellow: 72,
+          red: 82
+        }
+      }
+    };
+
+    const STATUS_MESSAGES = {
+      green: {
+        icon: '🌟',
+        title: 'Great Job!',
+        subtitle: 'Our classroom is at the right volume. Keep up the awesome focus!',
+        borderClass: 'border-emerald-400',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        titleClass: 'text-emerald-700'
+      },
+      yellow: {
+        icon: '⚠️',
+        title: 'Getting Loud',
+        subtitle: 'Voices are rising! Let’s bring our volume down a notch.',
+        borderClass: 'border-amber-400',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        titleClass: 'text-amber-700'
+      },
+      red: {
+        icon: '🛑',
+        title: 'Too Loud!',
+        subtitle: 'Pause, take a breath, and use quiet indoor voices.',
+        borderClass: 'border-red-500',
+        badgeClass: 'bg-red-100 text-red-800',
+        titleClass: 'text-red-700'
+      }
+    };
+
+    // State Variables
+    let config = loadPreferences();
+    let audioContext = null;
+    let analyser = null;
+    let microphoneStream = null;
+    let dataArray = null;
+    let isRunning = false;
+    let isDemoMode = false;
+    let currentLight = 'green';
+
+    // Real-Time Smoothing & Anti-Flicker Hold Variables
+    let currentInstantDb = 35;
+    let smoothedDb = 35;
+    let pendingLight = 'green';
+    let pendingLightSince = 0;
+    let lastChimeTimestamp = 0;
+    let demoPhase = 0;
+
+    const UPWARD_HOLD_MS = 350;     // Brief hold before escalating color to prevent single-clap flickers
+    const DOWNWARD_HOLD_MS = 1200;  // Smooth recovery hold before dropping back down
+    const CHIME_COOLDOWN_MS = 8000; // Minimum 8s between red-light alert chimes
+
+    // Initialize UI on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateModeButtonsUI();
+      syncSettingsInputs();
+      applyLightVisuals('green', false);
+    });
+
+    /**
+     * Load saved thresholds & settings from localStorage
+     */
+    function loadPreferences() {
+      try {
+        const saved = localStorage.getItem('classroom_stoplight_config_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            activeMode: parsed.activeMode || DEFAULT_CONFIG.activeMode,
+            chimeEnabled: Boolean(parsed.chimeEnabled),
+            presets: {
+              quiet: { ...DEFAULT_CONFIG.presets.quiet, ...(parsed.presets?.quiet || {}) },
+              teaching: { ...DEFAULT_CONFIG.presets.teaching, ...(parsed.presets?.teaching || {}) },
+              group: { ...DEFAULT_CONFIG.presets.group, ...(parsed.presets?.group || {}) }
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('Could not load saved settings:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    /**
+     * Save current preferences to localStorage
+     */
+    function savePreferences() {
+      try {
+        config.chimeEnabled = document.getElementById('chimeToggle').checked;
+        localStorage.setItem('classroom_stoplight_config_v1', JSON.stringify(config));
+      } catch (e) {
+        console.warn('Could not save settings:', e);
+      }
+    }
+
+    /**
+     * Request Microphone Access & Start Real-Time Monitoring
+     */
+    async function startAudioMonitoring() {
+      const errorBox = document.getElementById('micErrorBox');
+      const errorText = document.getElementById('micErrorText');
+      errorBox.classList.add('hidden');
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Your browser does not support microphone audio capture.');
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+
+        microphoneStream = stream;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioContext = new AudioCtx();
+        if (audioContext.state === 'suspended') {
+          await audioContext.resume();
+        }
+
+        const source = audioContext.createMediaStreamSource(stream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.25;
+        source.connect(analyser);
+
+        dataArray = new Uint8Array(analyser.fftSize);
+        isDemoMode = false;
+
+        document.getElementById('demoToggle').checked = false;
+        document.getElementById('micStatusDot').className = 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse';
+        document.getElementById('calibrationSourceBadge').textContent = 'Live Mic';
+        document.getElementById('calibrationSourceBadge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+
+        launchMainLoop();
+      } catch (err) {
+        console.error('Microphone error:', err);
+        errorText.textContent = err.message || 'Please allow microphone access in your browser, or use Demo Mode to preview.';
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * Start Demo Simulation Mode (works without a microphone)
+     */
+    function startDemoMode() {
+      isDemoMode = true;
+      document.getElementById('demoToggle').checked = true;
+      document.getElementById('micStatusDot').className = 'w-3 h-3 rounded-full bg-indigo-500 animate-pulse';
+      document.getElementById('calibrationSourceBadge').textContent = 'Demo Simulation';
+      document.getElementById('calibrationSourceBadge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+
+      if (!audioContext) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioContext = new AudioCtx();
+      }
+
+      launchMainLoop();
+    }
+
+    /**
+     * Toggle Demo Mode from inside Teacher Settings
+     */
+    function toggleDemoFromSettings() {
+      const wantsDemo = document.getElementById('demoToggle').checked;
+      if (wantsDemo) {
+        startDemoMode();
+      } else {
+        isDemoMode = false;
+        if (!microphoneStream) {
+          startAudioMonitoring();
+        } else {
+          document.getElementById('micStatusDot').className = 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse';
+          document.getElementById('calibrationSourceBadge').textContent = 'Live Mic';
+          document.getElementById('calibrationSourceBadge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        }
+      }
+    }
+
+    /**
+     * Dismiss welcome screen and begin the real-time audio loop
+     */
+    function launchMainLoop() {
+      document.getElementById('welcomeOverlay').classList.add('hidden');
+      smoothedDb = 35;
+      pendingLight = currentLight;
+      pendingLightSince = performance.now();
+
+      if (!isRunning) {
+        isRunning = true;
+        requestAnimationFrame(samplingLoop);
+      }
+    }
+
+    /**
+     * Main Real-Time Audio Sampling & Smooth Light Transition Loop
+     */
+    function samplingLoop(now) {
+      if (!isRunning) return;
+
+      // 1. Measure current volume in approximate classroom dB (30 dB to 100 dB)
+      if (isDemoMode) {
+        demoPhase += 0.02;
+        const wave = Math.sin(demoPhase) * 16 + Math.sin(demoPhase * 2.3) * 7;
+        const chatterSpike = Math.random() > 0.97 ? Math.random() * 10 : 0;
+        currentInstantDb = Math.round(Math.max(34, Math.min(92, 58 + wave + chatterSpike)));
+      } else if (analyser && dataArray) {
+        analyser.getByteTimeDomainData(dataArray);
+        let sumSquares = 0;
+        for (let i = 0; i < dataArray.length; i++) {
+          const normalized = (dataArray[i] - 128) / 128;
+          sumSquares += normalized * normalized;
+        }
+        const rms = Math.sqrt(sumSquares / dataArray.length);
+
+        if (rms < 0.0005) {
+          currentInstantDb = 30;
+        } else {
+          const rawDb = 20 * Math.log10(rms);
+          const mappedDb = Math.round(((rawDb + 68) / 65) * 70 + 30);
+          currentInstantDb = Math.max(30, Math.min(100, mappedDb));
+        }
+      }
+
+      // 2. Apply asymmetric exponential smoothing (fast attack, smooth decay)
+      const alpha = currentInstantDb > smoothedDb ? 0.22 : 0.08;
+      smoothedDb = smoothedDb + alpha * (currentInstantDb - smoothedDb);
+
+      // 3. Update the teacher's hidden live calibration meter (if settings drawer is open)
+      updateTeacherCalibrationUI();
+
+      // 4. Determine target stoplight color from smoothed volume
+      const targetLight = getTargetLightForDb(smoothedDb);
+
+      // 5. Anti-flicker hold check before switching active light
+      if (targetLight === currentLight) {
+        pendingLight = currentLight;
+        pendingLightSince = now;
+      } else {
+        if (targetLight !== pendingLight) {
+          pendingLight = targetLight;
+          pendingLightSince = now;
+        } else {
+          const severity = { green: 0, yellow: 1, red: 2 };
+          const isEscalating = severity[targetLight] > severity[currentLight];
+          const requiredHold = isEscalating ? UPWARD_HOLD_MS : DOWNWARD_HOLD_MS;
+
+          if (now - pendingLightSince >= requiredHold) {
+            const turnedRed = (targetLight === 'red' && currentLight !== 'red');
+            applyLightVisuals(targetLight, turnedRed);
+          }
+        }
+      }
+
+      requestAnimationFrame(samplingLoop);
+    }
+
+    /**
+     * Determine which color corresponds to a given dB level under the active preset
+     */
+    function getTargetLightForDb(dbLevel) {
+      const preset = config.presets[config.activeMode];
+      if (dbLevel >= preset.red) return 'red';
+      if (dbLevel >= preset.yellow) return 'yellow';
+      return 'green';
+    }
+
+    /**
+     * Update the Stoplight Lamps and Kid-Friendly Card
+     */
+    function applyLightVisuals(lightColor, playAlertSound) {
+      currentLight = lightColor;
+      pendingLight = lightColor;
+
+      const redLamp = document.getElementById('lamp-red');
+      const yellowLamp = document.getElementById('lamp-yellow');
+      const greenLamp = document.getElementById('lamp-green');
+
+      redLamp.className = `lamp w-full h-full rounded-full ${lightColor === 'red' ? 'lamp-red-on' : 'lamp-red-off'}`;
+      yellowLamp.className = `lamp w-full h-full rounded-full ${lightColor === 'yellow' ? 'lamp-yellow-on' : 'lamp-yellow-off'}`;
+      greenLamp.className = `lamp w-full h-full rounded-full ${lightColor === 'green' ? 'lamp-green-on' : 'lamp-green-off'}`;
+
+      const stateInfo = STATUS_MESSAGES[lightColor];
+      const statusCard = document.getElementById('statusCard');
+      const statusBadge = document.getElementById('statusBadge');
+      const statusIcon = document.getElementById('statusIcon');
+      const statusTitle = document.getElementById('statusTitle');
+      const statusSubtitle = document.getElementById('statusSubtitle');
+
+      statusCard.className = `bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-xl border-4 ${stateInfo.borderClass} w-full max-w-md text-center transition-all duration-500`;
+      statusBadge.className = `inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider ${stateInfo.badgeClass} mb-4`;
+      statusTitle.className = `font-kid text-3xl sm:text-4xl font-bold ${stateInfo.titleClass} mb-2 leading-tight`;
+
+      statusIcon.textContent = stateInfo.icon;
+      statusTitle.textContent = stateInfo.title;
+      statusSubtitle.textContent = stateInfo.subtitle;
+      document.getElementById('statusModeLabel').textContent = config.presets[config.activeMode].name;
+
+      // Play gentle chime if transitioning to Red (respecting cooldown)
+      if (playAlertSound && config.chimeEnabled) {
+        const now = Date.now();
+        if (now - lastChimeTimestamp >= CHIME_COOLDOWN_MS) {
+          lastChimeTimestamp = now;
+          playGentleChime();
+        }
+      }
+    }
+
+    /**
+     * Switch between Quiet Time, Teaching Time, and Group Work
+     */
+    function setMode(modeKey) {
+      if (!config.presets[modeKey]) return;
+      config.activeMode = modeKey;
+      savePreferences();
+      updateModeButtonsUI();
+      syncSettingsInputs();
+
+      // Immediately reflect the new mode's threshold against current smoothed volume
+      document.getElementById('statusModeLabel').textContent = config.presets[modeKey].name;
+      const immediateTarget = getTargetLightForDb(smoothedDb);
+      applyLightVisuals(immediateTarget, false);
+    }
+
+    /**
+     * Update Top Mode Selector Styling
+     */
+    function updateModeButtonsUI() {
+      const modes = ['quiet', 'teaching', 'group'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        if (!btn) return;
+        if (m === config.activeMode) {
+          btn.className = 'mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-slate-800 text-white shadow-sm';
+        } else {
+          btn.className = 'mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:bg-slate-100';
+        }
+      });
+    }
+
+    /**
+     * Open & Close Teacher Settings Drawer
+     */
+    function openSettings() {
+      syncSettingsInputs();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    /**
+     * Sync Settings Modal Sliders & Checkboxes with Active Preset
+     */
+    function syncSettingsInputs() {
+      const preset = config.presets[config.activeMode];
+      document.getElementById('settingsModeName').textContent = preset.name;
+      document.getElementById('yellowSlider').value = preset.yellow;
+      document.getElementById('redSlider').value = preset.red;
+      document.getElementById('yellowValueDisplay').textContent = preset.yellow;
+      document.getElementById('redValueDisplay').textContent = preset.red;
+      document.getElementById('chimeToggle').checked = config.chimeEnabled;
+      document.getElementById('demoToggle').checked = isDemoMode;
+    }
+
+    /**
+     * Handle Slider Changes (enforcing Red >= Yellow + 3 dB)
+     */
+    function handleThresholdChange() {
+      const yellowSlider = document.getElementById('yellowSlider');
+      const redSlider = document.getElementById('redSlider');
+
+      let yellowVal = parseInt(yellowSlider.value, 10);
+      let redVal = parseInt(redSlider.value, 10);
+
+      if (redVal <= yellowVal + 2) {
+        redVal = Math.min(98, yellowVal + 3);
+        redSlider.value = redVal;
+      }
+
+      document.getElementById('yellowValueDisplay').textContent = yellowVal;
+      document.getElementById('redValueDisplay').textContent = redVal;
+
+      config.presets[config.activeMode].yellow = yellowVal;
+      config.presets[config.activeMode].red = redVal;
+      savePreferences();
+
+      applyLightVisuals(getTargetLightForDb(smoothedDb), false);
+    }
+
+    /**
+     * Reset all presets back to factory defaults
+     */
+    function resetDefaults() {
+      const currentMode = config.activeMode;
+      config.presets = JSON.parse(JSON.stringify(DEFAULT_CONFIG.presets));
+      config.activeMode = currentMode;
+      savePreferences();
+      syncSettingsInputs();
+      applyLightVisuals(getTargetLightForDb(smoothedDb), false);
+    }
+
+    /**
+     * Update the live calibration numbers inside the hidden Teacher Settings drawer
+     */
+    function updateTeacherCalibrationUI() {
+      const modal = document.getElementById('settingsModal');
+      if (modal.classList.contains('hidden')) return;
+
+      document.getElementById('liveDbReadout').textContent = currentInstantDb;
+      document.getElementById('smoothedDbReadout').textContent = Math.round(smoothedDb);
+
+      const pct = Math.max(0, Math.min(100, ((smoothedDb - 30) / 70) * 100));
+      const bar = document.getElementById('calLiveBar');
+      bar.style.width = pct + '%';
+
+      const preset = config.presets[config.activeMode];
+      if (smoothedDb >= preset.red) {
+        bar.className = 'h-full bg-red-500 transition-all duration-75';
+      } else if (smoothedDb >= preset.yellow) {
+        bar.className = 'h-full bg-amber-400 transition-all duration-75';
+      } else {
+        bar.className = 'h-full bg-emerald-500 transition-all duration-75';
+      }
+    }
+
+    /**
+     * Synthesize a pleasant, non-startling classroom bell chime using Web Audio API
+     */
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        if (!audioContext) {
+          audioContext = new AudioCtx();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+
+        const now = audioContext.currentTime;
+        const notes = [523.25, 659.25]; // Gentle C5 -> E5 chime
+
+        notes.forEach((freq, idx) => {
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.22);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.22 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.22 + 1.4);
+
+          osc.connect(gain);
+          gain.connect(audioContext.destination);
+
+          osc.start(now + idx * 0.22);
+          osc.stop(now + idx * 0.22 + 1.45);
+        });
+      } catch (e) {
+        console.warn('Could not play chime:', e);
+      }
+    }
+  </script>
+</body>
+</html>
