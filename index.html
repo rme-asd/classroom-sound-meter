@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Classroom Sound Meter</title>
+  <title>Sound Spotlight</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='16' y='4' width='32' height='56' rx='10' fill='%231e293b' stroke='%23334155' stroke-width='2'/%3E%3Ccircle cx='32' cy='16' r='6.5' fill='%23ef4444'/%3E%3Ccircle cx='32' cy='32' r='6.5' fill='%23facc15'/%3E%3Ccircle cx='32' cy='48' r='6.5' fill='%2322c55e'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,14 +154,14 @@
     <!-- App Brand / Status Pill -->
     <div class="flex items-center gap-2.5 bg-white/85 backdrop-blur-sm px-4 py-2 rounded-2xl shadow-sm border border-slate-200/80">
       <span id="micStatusDot" class="w-3 h-3 rounded-full bg-slate-400"></span>
-      <span class="font-kid font-semibold text-slate-700 text-base sm:text-lg tracking-wide">Classroom Sound Meter</span>
+      <span class="font-kid font-semibold text-slate-700 text-base sm:text-lg tracking-wide">Sound Spotlight</span>
     </div>
 
-    <!-- Preset Mode Switcher (Quiet Time, Teaching Time, Group Work) -->
-    <div class="flex items-center bg-white/90 backdrop-blur-sm p-1.5 rounded-2xl shadow-sm border border-slate-200/80 gap-1 sm:gap-1.5" role="group" aria-label="Classroom Activity Mode">
+    <!-- Classroom Activity Preset Switcher -->
+    <nav aria-label="Classroom Activity Mode" class="flex items-center bg-white/85 backdrop-blur-sm p-1.5 rounded-2xl shadow-sm border border-slate-200/80 gap-1 order-3 md:order-2 w-full md:w-auto justify-center">
       <button id="mode-quiet" onclick="setMode('quiet')" class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
         <span>🤫</span>
-        <span>Quiet Time</span>
+        <span>Independent Work</span>
       </button>
       <button id="mode-teaching" onclick="setMode('teaching')" class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
         <span>👩‍🏫</span>
@@ -171,16 +171,34 @@
         <span>🗣️</span>
         <span>Group Work</span>
       </button>
-    </div>
+    </nav>
 
-    <!-- Discreet Teacher Settings Button -->
-    <button onclick="openSettings()" class="bg-white/85 hover:bg-white text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-2xl shadow-sm border border-slate-200/80 text-xs sm:text-sm font-medium transition-all flex items-center gap-2" title="Teacher Settings & Calibration">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
-      <span class="hidden sm:inline">Teacher Settings</span>
-    </button>
+    <!-- Discreet Teacher Controls (Full Screen + Settings) -->
+    <div class="flex items-center gap-2 order-2 md:order-3">
+      <button id="fullscreenBtn" onclick="toggleFullScreen()" class="bg-white/85 hover:bg-white text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-2xl shadow-sm border border-slate-200/80 text-xs sm:text-sm font-medium transition-all flex items-center gap-2" title="Toggle Full Screen for Projector">
+        <svg id="fullscreenExpandIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <svg id="fullscreenCompressIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 14 10 14 10 20"></polyline>
+          <polyline points="20 10 14 10 14 4"></polyline>
+          <line x1="14" y1="10" x2="21" y2="3"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <span id="fullscreenLabel" class="hidden sm:inline">Full Screen</span>
+      </button>
+
+      <button onclick="openSettings()" class="bg-white/85 hover:bg-white text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-2xl shadow-sm border border-slate-200/80 text-xs sm:text-sm font-medium transition-all flex items-center gap-2" title="Teacher Settings & Calibration">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span class="hidden sm:inline">Teacher Settings</span>
+      </button>
+    </div>
   </header>
 
   <!-- Main Centerpiece Stoplight Area -->
@@ -218,11 +236,11 @@
         <div id="statusIcon" class="text-5xl sm:text-6xl mb-3 transition-transform duration-300">🌟</div>
 
         <h1 id="statusTitle" class="font-kid text-3xl sm:text-4xl font-bold text-emerald-700 mb-2 leading-tight">
-          Great Job!
+          Just Right!
         </h1>
 
         <p id="statusSubtitle" class="text-slate-600 text-lg sm:text-xl font-medium leading-relaxed">
-          Our classroom is at the right volume. Keep up the awesome focus!
+          Great job! Our voices are just right.
         </p>
       </div>
 
@@ -244,7 +262,7 @@
       </div>
 
       <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 mb-2">
-        Classroom Sound Meter
+        Sound Spotlight
       </h2>
       <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
         Designed for elementary classrooms. The stoplight responds in <strong>real time</strong> to the room’s volume using simple colors—keeping kids focused without distracting numbers.
@@ -254,23 +272,19 @@
       <div id="micErrorBox" class="hidden mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-left text-sm text-red-800">
         <p class="font-semibold mb-1">Microphone Access Needed</p>
         <p id="micErrorText" class="text-red-700 text-xs leading-relaxed">
-          Please allow microphone access in your browser so the stoplight can hear the room. You can also test the app using Demo Simulation Mode below.
+          Please allow microphone access in your browser so the stoplight can hear the room.
         </p>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-3 justify-center">
-        <button id="startBtn" onclick="startAudioMonitoring()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-2xl shadow-lg shadow-emerald-600/25 transition-all text-base flex items-center justify-center gap-2">
+      <div class="flex justify-center">
+        <button id="startBtn" onclick="startAudioMonitoring()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-2xl shadow-lg shadow-emerald-600/25 transition-all text-base flex items-center justify-center gap-2">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
             <line x1="12" y1="19" x2="12" y2="23"></line>
             <line x1="8" y1="23" x2="16" y2="23"></line>
           </svg>
-          <span>Start Classroom Sound Meter</span>
-        </button>
-
-        <button onclick="startDemoMode()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3.5 px-5 rounded-2xl transition-all text-sm">
-          Try Demo Mode
+          <span>Start Sound Spotlight</span>
         </button>
       </div>
     </div>
@@ -297,42 +311,91 @@
       <!-- Drawer Content -->
       <div class="p-5 sm:p-6 space-y-6 flex-1">
 
-        <!-- Live Calibration Meter (Only Visible to Teacher Here!) -->
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Calibration Meter</span>
-            <span id="calibrationSourceBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Live Mic</span>
+        <!-- Unified Live Meter & Microphone Calibration Card -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Live Meter & Calibration</span>
+              <span id="calibrationSourceBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Live Mic</span>
+            </div>
+            <button onclick="resetCalibrationOffset()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+              Reset 0 dB
+            </button>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 mb-3">
-            <div class="bg-white p-3 rounded-xl border border-slate-200/80">
-              <div class="text-[11px] text-slate-400 font-medium">Instant Room Level</div>
-              <div class="text-2xl font-bold text-slate-800"><span id="liveDbReadout">--</span> <span class="text-xs font-normal text-slate-400">dB</span></div>
+          <!-- Primary Live Readouts (Calibrated Slow SPL, Fast Peak SPL, Raw Mic dBFS) -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-white p-2.5 rounded-xl border border-slate-200/80">
+              <div class="text-[10px] text-slate-400 font-medium">Calibrated SPL</div>
+              <div class="text-xl font-bold text-indigo-600"><span id="smoothedDbReadout">--</span> <span class="text-[11px] font-normal text-slate-400">dB</span></div>
             </div>
-            <div class="bg-white p-3 rounded-xl border border-slate-200/80">
-              <div class="text-[11px] text-slate-400 font-medium">Smoothed Level</div>
-              <div class="text-2xl font-bold text-indigo-600"><span id="smoothedDbReadout">--</span> <span class="text-xs font-normal text-slate-400">dB</span></div>
+            <div class="bg-white p-2.5 rounded-xl border border-slate-200/80">
+              <div class="text-[10px] text-slate-400 font-medium">Fast Peak</div>
+              <div class="text-xl font-bold text-slate-800"><span id="liveDbReadout">--</span> <span class="text-[11px] font-normal text-slate-400">dB</span></div>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-slate-200/80">
+              <div class="text-[10px] text-slate-400 font-medium">Raw Mic</div>
+              <div class="text-xl font-bold text-slate-600"><span id="calPreviewDbfs">--</span> <span class="text-[10px] font-normal text-slate-400">dBFS</span></div>
             </div>
           </div>
 
           <!-- Live Visual Bar -->
-          <div class="relative w-full h-4 bg-slate-200 rounded-full overflow-hidden mb-1">
-            <div id="calLiveBar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%;"></div>
+          <div>
+            <div class="relative w-full h-4 bg-slate-200 rounded-full overflow-hidden mb-1">
+              <div id="calLiveBar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%;"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+              <span>30 dB (Whisper)</span>
+              <span>65 dB (Talking)</span>
+              <span>100 dB (Loud)</span>
+            </div>
           </div>
-          <div class="flex justify-between text-[10px] text-slate-400 font-medium">
-            <span>30 dB (Whisper)</span>
-            <span>65 dB (Talking)</span>
-            <span>100 dB (Loud)</span>
+
+          <!-- Trim Adjustment Controls (-30 dB to +30 dB) -->
+          <div class="pt-2.5 border-t border-slate-200/80">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-700">SPL Trim Offset</span>
+              <span id="calibrationOffsetDisplay" class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">0 dB</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="adjustCalibrationOffset(-5)" class="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-xs font-bold text-slate-700 shadow-sm transition-all">
+                -5 dB
+              </button>
+              <button onclick="adjustCalibrationOffset(-1)" class="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-xs font-bold text-slate-700 shadow-sm transition-all">
+                -1 dB
+              </button>
+              <button onclick="adjustCalibrationOffset(1)" class="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-xs font-bold text-slate-700 shadow-sm transition-all">
+                +1 dB
+              </button>
+              <button onclick="adjustCalibrationOffset(5)" class="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 border border-slate-200 text-xs font-bold text-slate-700 shadow-sm transition-all">
+                +5 dB
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">Dial in (-30 to +30 dB) to match a handheld SPL meter.</p>
           </div>
         </div>
 
-        <!-- Threshold Sliders for Active Mode -->
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-800">
-              Thresholds for: <span id="settingsModeName" class="text-indigo-600">Teaching Time</span>
-            </h3>
-            <span class="text-xs text-slate-400">Switch modes at top</span>
+        <!-- Threshold Sliders with In-Drawer Mode Switcher -->
+        <div class="space-y-3.5">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-800">Activity Thresholds</h3>
+              <button onclick="resetDefaults()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                Reset Default Thresholds
+              </button>
+            </div>
+            <!-- Mode Tabs inside Settings Drawer -->
+            <div role="tablist" aria-label="Select Activity Mode to Edit" class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+              <button id="settings-mode-quiet" onclick="selectSettingsEditMode('quiet')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all text-center">
+                🤫 Independent
+              </button>
+              <button id="settings-mode-teaching" onclick="selectSettingsEditMode('teaching')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all text-center">
+                👩‍🏫 Teaching
+              </button>
+              <button id="settings-mode-group" onclick="selectSettingsEditMode('group')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all text-center">
+                🗣️ Group Work
+              </button>
+            </div>
           </div>
 
           <!-- Yellow Threshold -->
@@ -345,7 +408,7 @@
               <span class="text-sm font-bold text-amber-800"><span id="yellowValueDisplay">60</span> dB</span>
             </div>
             <input id="yellowSlider" type="range" min="35" max="90" value="60" oninput="handleThresholdChange()" class="w-full" />
-            <p class="text-[11px] text-amber-700/80 mt-1">Green stays on below this level.</p>
+            <p class="text-[11px] text-amber-700/80 mt-1">Green stays on below this level for <span id="settingsModeName" class="font-semibold">Teaching Time</span>.</p>
           </div>
 
           <!-- Red Threshold -->
@@ -397,35 +460,35 @@
         </div>
 
       </div>
-
-      <!-- Drawer Footer -->
-      <div class="p-5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-3">
-        <button onclick="resetDefaults()" class="text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors">
-          Reset Default Thresholds
-        </button>
-        <button onclick="closeSettings()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
-          Done
-        </button>
-      </div>
     </div>
   </div>
 
   <script>
     /**
-     * Classroom Sound Meter Application
-     * - Captures ambient audio via Web Audio API in real time
-     * - Uses exponential smoothing + brief anti-flicker hold so lights transition smoothly
+     * Sound Spotlight Application
+     * - Captures ambient audio via Web Audio API in real time with an 85 Hz high-pass rumble filter
+     * - Applies continuous linear power integration with IEC 61672 Slow (1.0s) & Fast (125ms) time-weighting
+     * - Anchors dBFS-to-dB SPL baseline at +100 dB plus user calibration trim (-30 dB to +30 dB)
      * - Keeps all decibel numbers hidden from students on the main display
-     * - Supports Quiet Time, Teaching Time, and Group Work presets
+     * - Supports Independent Work, Teaching Time, and Group Work presets
      */
+
+    // Acoustic SPL Conversion & IEC 61672 Time-Weighting Constants
+    const SPL_BASELINE_OFFSET = 100; // +100 dB baseline: ~ -65 dBFS quiet room -> ~35 dB SPL
+    const HIGHPASS_CUTOFF_HZ = 85;   // Attenuates HVAC hum, fan rumble, and desk vibrations
+    const HIGHPASS_Q = 0.707;        // Butterworth Q factor
+    const TAU_SLOW_SEC = 1.0;        // IEC 61672 Slow time-weighting constant (1.0 second)
+    const TAU_FAST_SEC = 0.125;      // IEC 61672 Fast time-weighting constant (125 ms)
+    const MIN_LINEAR_POWER = 1e-10;  // Floor corresponding to -100 dBFS (0 dB SPL before trim)
 
     // Default Preset Configurations
     const DEFAULT_CONFIG = {
       activeMode: 'teaching',
       chimeEnabled: false,
+      calibrationOffset: 0,
       presets: {
         quiet: {
-          name: 'Quiet Time',
+          name: 'Independent Work',
           yellow: 48,
           red: 58
         },
@@ -445,16 +508,16 @@
     const STATUS_MESSAGES = {
       green: {
         icon: '🌟',
-        title: 'Great Job!',
-        subtitle: 'Our classroom is at the right volume. Keep up the awesome focus!',
+        title: 'Just Right!',
+        subtitle: 'Great job! Our voices are just right.',
         borderClass: 'border-emerald-400',
         badgeClass: 'bg-emerald-100 text-emerald-800',
         titleClass: 'text-emerald-700'
       },
       yellow: {
         icon: '⚠️',
-        title: 'Getting Loud',
-        subtitle: 'Voices are rising! Let’s bring our volume down a notch.',
+        title: 'Getting Loud!',
+        subtitle: 'Time to use a softer voice.',
         borderClass: 'border-amber-400',
         badgeClass: 'bg-amber-100 text-amber-800',
         titleClass: 'text-amber-700'
@@ -462,7 +525,7 @@
       red: {
         icon: '🛑',
         title: 'Too Loud!',
-        subtitle: 'Pause, take a breath, and use quiet indoor voices.',
+        subtitle: 'Stop, take a deep breath, and use a quiet voice.',
         borderClass: 'border-red-500',
         badgeClass: 'bg-red-100 text-red-800',
         titleClass: 'text-red-700'
@@ -471,7 +534,9 @@
 
     // State Variables
     let config = loadPreferences();
+    let settingsEditMode = config.activeMode; // Tracks which mode is currently being edited in Settings
     let audioContext = null;
+    let highPassFilter = null;
     let analyser = null;
     let microphoneStream = null;
     let dataArray = null;
@@ -479,9 +544,17 @@
     let isDemoMode = false;
     let currentLight = 'green';
 
-    // Real-Time Smoothing & Anti-Flicker Hold Variables
-    let currentInstantDb = 35;
-    let smoothedDb = 35;
+    // Continuous Power Integration & IEC 61672 Exponential Time-Weighting State
+    let slowLinearPower = Math.pow(10, (35 - SPL_BASELINE_OFFSET) / 10);
+    let fastLinearPower = slowLinearPower;
+    let lastFrameTimestamp = 0;
+
+    // Live Decibel Readouts
+    let rawDbfs = -65.0;
+    let currentInstantDb = 35; // Fast-weighted SPL (tracks brief claps/bursts accurately)
+    let smoothedDb = 35;       // Slow-weighted SPL (1.0s IEC 61672 primary display & trigger)
+
+    // Anti-Flicker Hold Variables
     let pendingLight = 'green';
     let pendingLightSince = 0;
     let lastChimeTimestamp = 0;
@@ -506,11 +579,17 @@
         const saved = localStorage.getItem('classroom_stoplight_config_v1');
         if (saved) {
           const parsed = JSON.parse(saved);
+          const rawOffset = Number(parsed.calibrationOffset);
+          const clampedOffset = Number.isFinite(rawOffset)
+            ? Math.max(-30, Math.min(30, Math.round(rawOffset)))
+            : 0;
+
           return {
             activeMode: parsed.activeMode || DEFAULT_CONFIG.activeMode,
             chimeEnabled: Boolean(parsed.chimeEnabled),
+            calibrationOffset: clampedOffset,
             presets: {
-              quiet: { ...DEFAULT_CONFIG.presets.quiet, ...(parsed.presets?.quiet || {}) },
+              quiet: { ...DEFAULT_CONFIG.presets.quiet, ...(parsed.presets?.quiet || {}), name: DEFAULT_CONFIG.presets.quiet.name },
               teaching: { ...DEFAULT_CONFIG.presets.teaching, ...(parsed.presets?.teaching || {}) },
               group: { ...DEFAULT_CONFIG.presets.group, ...(parsed.presets?.group || {}) }
             }
@@ -527,11 +606,24 @@
      */
     function savePreferences() {
       try {
-        config.chimeEnabled = document.getElementById('chimeToggle').checked;
+        const chimeEl = document.getElementById('chimeToggle');
+        if (chimeEl) {
+          config.chimeEnabled = chimeEl.checked;
+        }
         localStorage.setItem('classroom_stoplight_config_v1', JSON.stringify(config));
       } catch (e) {
         console.warn('Could not save settings:', e);
       }
+    }
+
+    /**
+     * Convert linear mean-square power into calibrated dB SPL
+     */
+    function linearPowerToCalibratedSpl(power) {
+      const safePower = Math.max(MIN_LINEAR_POWER, power);
+      const dbfs = 10 * Math.log10(safePower);
+      const spl = dbfs + SPL_BASELINE_OFFSET + (config.calibrationOffset || 0);
+      return Math.max(20, Math.min(120, spl));
     }
 
     /**
@@ -562,13 +654,22 @@
           await audioContext.resume();
         }
 
+        // Route MediaStreamSource -> 85 Hz High-Pass Rumble Filter -> AnalyserNode
         const source = audioContext.createMediaStreamSource(stream);
-        analyser = audioContext.createAnalyser();
-        analyser.fftSize = 1024;
-        analyser.smoothingTimeConstant = 0.25;
-        source.connect(analyser);
 
-        dataArray = new Uint8Array(analyser.fftSize);
+        highPassFilter = audioContext.createBiquadFilter();
+        highPassFilter.type = 'highpass';
+        highPassFilter.frequency.setValueAtTime(HIGHPASS_CUTOFF_HZ, audioContext.currentTime);
+        highPassFilter.Q.setValueAtTime(HIGHPASS_Q, audioContext.currentTime);
+
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0; // Unsmoothed time-domain samples for exact IEC 61672 integration
+
+        source.connect(highPassFilter);
+        highPassFilter.connect(analyser);
+
+        dataArray = new Float32Array(analyser.fftSize);
         isDemoMode = false;
 
         document.getElementById('demoToggle').checked = false;
@@ -626,9 +727,16 @@
      */
     function launchMainLoop() {
       document.getElementById('welcomeOverlay').classList.add('hidden');
-      smoothedDb = 35;
+      const now = performance.now();
+      const initialSpl = 35 + (config.calibrationOffset || 0);
+      const initialPower = Math.pow(10, (initialSpl - SPL_BASELINE_OFFSET - (config.calibrationOffset || 0)) / 10);
+      slowLinearPower = initialPower;
+      fastLinearPower = initialPower;
+      smoothedDb = Math.round(linearPowerToCalibratedSpl(slowLinearPower));
+      currentInstantDb = Math.round(linearPowerToCalibratedSpl(fastLinearPower));
+      lastFrameTimestamp = now;
       pendingLight = currentLight;
-      pendingLightSince = performance.now();
+      pendingLightSince = now;
 
       if (!isRunning) {
         isRunning = true;
@@ -637,46 +745,60 @@
     }
 
     /**
-     * Main Real-Time Audio Sampling & Smooth Light Transition Loop
+     * Main Real-Time Audio Sampling & IEC 61672 Exponential Time-Weighting Loop (~60 fps)
      */
     function samplingLoop(now) {
       if (!isRunning) return;
 
-      // 1. Measure current volume in approximate classroom dB (30 dB to 100 dB)
+      // Compute frame elapsed time dt in seconds (clamped for tab-switch safety)
+      const dtSec = lastFrameTimestamp > 0
+        ? Math.min(0.25, Math.max(0.001, (now - lastFrameTimestamp) / 1000))
+        : (1 / 60);
+      lastFrameTimestamp = now;
+
+      // 1. Sample continuous linear frame power (x^2 mean) & raw dBFS
+      let framePower = MIN_LINEAR_POWER;
+
       if (isDemoMode) {
-        demoPhase += 0.02;
-        const wave = Math.sin(demoPhase) * 16 + Math.sin(demoPhase * 2.3) * 7;
-        const chatterSpike = Math.random() > 0.97 ? Math.random() * 10 : 0;
-        currentInstantDb = Math.round(Math.max(34, Math.min(92, 58 + wave + chatterSpike)));
+        demoPhase += dtSec * 1.2;
+        const wave = Math.sin(demoPhase) * 14 + Math.sin(demoPhase * 2.3) * 6;
+        const clapBurst = Math.random() > 0.985 ? Math.random() * 14 : 0;
+        const simulatedDbfs = Math.max(-72, Math.min(-8, -42 + wave + clapBurst));
+        rawDbfs = simulatedDbfs;
+        framePower = Math.pow(10, simulatedDbfs / 10);
       } else if (analyser && dataArray) {
-        analyser.getByteTimeDomainData(dataArray);
+        analyser.getFloatTimeDomainData(dataArray);
         let sumSquares = 0;
         for (let i = 0; i < dataArray.length; i++) {
-          const normalized = (dataArray[i] - 128) / 128;
-          sumSquares += normalized * normalized;
+          const sample = dataArray[i];
+          sumSquares += sample * sample;
         }
-        const rms = Math.sqrt(sumSquares / dataArray.length);
-
-        if (rms < 0.0005) {
-          currentInstantDb = 30;
-        } else {
-          const rawDb = 20 * Math.log10(rms);
-          const mappedDb = Math.round(((rawDb + 68) / 65) * 70 + 30);
-          currentInstantDb = Math.max(30, Math.min(100, mappedDb));
-        }
+        framePower = Math.max(MIN_LINEAR_POWER, sumSquares / dataArray.length);
+        rawDbfs = 10 * Math.log10(framePower);
       }
 
-      // 2. Apply asymmetric exponential smoothing (fast attack, smooth decay)
-      const alpha = currentInstantDb > smoothedDb ? 0.22 : 0.08;
-      smoothedDb = smoothedDb + alpha * (currentInstantDb - smoothedDb);
+      // 2. Apply IEC 61672 Exponential Time-Weighting in the linear power domain:
+      //    alpha = 1 - exp(-dt / tau)
+      const alphaSlow = 1 - Math.exp(-dtSec / TAU_SLOW_SEC);
+      const alphaFast = 1 - Math.exp(-dtSec / TAU_FAST_SEC);
 
-      // 3. Update the teacher's hidden live calibration meter (if settings drawer is open)
+      slowLinearPower = slowLinearPower + alphaSlow * (framePower - slowLinearPower);
+      fastLinearPower = fastLinearPower + alphaFast * (framePower - fastLinearPower);
+
+      // 3. Convert weighted linear powers to calibrated dB SPL (+100 baseline + trim)
+      const slowSpl = linearPowerToCalibratedSpl(slowLinearPower);
+      const fastSpl = linearPowerToCalibratedSpl(fastLinearPower);
+
+      smoothedDb = Math.round(slowSpl);
+      currentInstantDb = Math.round(fastSpl);
+
+      // 4. Update the teacher's hidden live calibration & preview meters (if settings drawer is open)
       updateTeacherCalibrationUI();
 
-      // 4. Determine target stoplight color from smoothed volume
-      const targetLight = getTargetLightForDb(smoothedDb);
+      // 5. Determine target stoplight color from 1.0s Slow-weighted volume
+      const targetLight = getTargetLightForDb(slowSpl);
 
-      // 5. Anti-flicker hold check before switching active light
+      // 6. Anti-flicker hold check before switching active light
       if (targetLight === currentLight) {
         pendingLight = currentLight;
         pendingLightSince = now;
@@ -751,19 +873,29 @@
     }
 
     /**
-     * Switch between Quiet Time, Teaching Time, and Group Work
+     * Switch between Independent Work, Teaching Time, and Group Work
      */
     function setMode(modeKey) {
       if (!config.presets[modeKey]) return;
       config.activeMode = modeKey;
+      settingsEditMode = modeKey;
       savePreferences();
       updateModeButtonsUI();
       syncSettingsInputs();
 
       // Immediately reflect the new mode's threshold against current smoothed volume
       document.getElementById('statusModeLabel').textContent = config.presets[modeKey].name;
-      const immediateTarget = getTargetLightForDb(smoothedDb);
+      const immediateTarget = getTargetLightForDb(linearPowerToCalibratedSpl(slowLinearPower));
       applyLightVisuals(immediateTarget, false);
+    }
+
+    /**
+     * Switch which activity preset is currently being edited inside the Settings drawer
+     */
+    function selectSettingsEditMode(modeKey) {
+      if (!config.presets[modeKey]) return;
+      settingsEditMode = modeKey;
+      syncSettingsInputs();
     }
 
     /**
@@ -786,7 +918,9 @@
      * Open & Close Teacher Settings Drawer
      */
     function openSettings() {
+      settingsEditMode = config.activeMode;
       syncSettingsInputs();
+      updateTeacherCalibrationUI();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
@@ -795,10 +929,81 @@
     }
 
     /**
-     * Sync Settings Modal Sliders & Checkboxes with Active Preset
+     * Adjust Microphone Calibration Offset (-30 dB to +30 dB) and Save Immediately
+     */
+    function adjustCalibrationOffset(deltaDb) {
+      const current = Number(config.calibrationOffset) || 0;
+      const next = Math.max(-30, Math.min(30, Math.round(current + deltaDb)));
+      config.calibrationOffset = next;
+      savePreferences();
+      syncSettingsInputs();
+      updateTeacherCalibrationUI();
+      applyLightVisuals(getTargetLightForDb(linearPowerToCalibratedSpl(slowLinearPower)), false);
+    }
+
+    /**
+     * Reset Microphone Calibration Offset back to 0 dB
+     */
+    function resetCalibrationOffset() {
+      config.calibrationOffset = 0;
+      savePreferences();
+      syncSettingsInputs();
+      updateTeacherCalibrationUI();
+      applyLightVisuals(getTargetLightForDb(linearPowerToCalibratedSpl(slowLinearPower)), false);
+    }
+
+    /**
+     * Toggle Full Screen Mode for Classroom Projectors & Smartboards
+     */
+    async function toggleFullScreen() {
+      try {
+        const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!isFullScreen) {
+          const docEl = document.documentElement;
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen();
+          } else if (docEl.webkitRequestFullscreen) {
+            await docEl.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        console.warn('Could not toggle full screen:', err);
+      }
+    }
+
+    function updateFullScreenButtonUI() {
+      const isFullScreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const expandIcon = document.getElementById('fullscreenExpandIcon');
+      const compressIcon = document.getElementById('fullscreenCompressIcon');
+      const label = document.getElementById('fullscreenLabel');
+
+      if (!expandIcon || !compressIcon || !label) return;
+      if (isFullScreen) {
+        expandIcon.classList.add('hidden');
+        compressIcon.classList.remove('hidden');
+        label.textContent = 'Exit Full Screen';
+      } else {
+        expandIcon.classList.remove('hidden');
+        compressIcon.classList.add('hidden');
+        label.textContent = 'Full Screen';
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullScreenButtonUI);
+    document.addEventListener('webkitfullscreenchange', updateFullScreenButtonUI);
+
+    /**
+     * Sync Settings Modal Sliders, Checkboxes & Calibration Offset with Active Edit Mode
      */
     function syncSettingsInputs() {
-      const preset = config.presets[config.activeMode];
+      const targetMode = config.presets[settingsEditMode] ? settingsEditMode : config.activeMode;
+      const preset = config.presets[targetMode];
       document.getElementById('settingsModeName').textContent = preset.name;
       document.getElementById('yellowSlider').value = preset.yellow;
       document.getElementById('redSlider').value = preset.red;
@@ -806,10 +1011,28 @@
       document.getElementById('redValueDisplay').textContent = preset.red;
       document.getElementById('chimeToggle').checked = config.chimeEnabled;
       document.getElementById('demoToggle').checked = isDemoMode;
+
+      // Update in-drawer mode tab styling
+      ['quiet', 'teaching', 'group'].forEach(m => {
+        const tabBtn = document.getElementById(`settings-mode-${m}`);
+        if (!tabBtn) return;
+        if (m === targetMode) {
+          tabBtn.className = 'py-2 px-2 rounded-lg text-xs font-bold transition-all text-center bg-white text-slate-900 shadow-sm border border-slate-200/80';
+        } else {
+          tabBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold transition-all text-center text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      const offset = Number(config.calibrationOffset) || 0;
+      const formattedOffset = offset > 0 ? `+${offset} dB` : `${offset} dB`;
+      const offsetEl = document.getElementById('calibrationOffsetDisplay');
+      if (offsetEl) {
+        offsetEl.textContent = formattedOffset;
+      }
     }
 
     /**
-     * Handle Slider Changes (enforcing Red >= Yellow + 3 dB)
+     * Handle Slider Changes (enforcing Red >= Yellow + 3 dB) for the selected Settings tab
      */
     function handleThresholdChange() {
       const yellowSlider = document.getElementById('yellowSlider');
@@ -826,11 +1049,15 @@
       document.getElementById('yellowValueDisplay').textContent = yellowVal;
       document.getElementById('redValueDisplay').textContent = redVal;
 
-      config.presets[config.activeMode].yellow = yellowVal;
-      config.presets[config.activeMode].red = redVal;
+      const targetMode = config.presets[settingsEditMode] ? settingsEditMode : config.activeMode;
+      config.presets[targetMode].yellow = yellowVal;
+      config.presets[targetMode].red = redVal;
       savePreferences();
 
-      applyLightVisuals(getTargetLightForDb(smoothedDb), false);
+      // Re-evaluate spotlight immediately if editing the currently active classroom mode
+      if (targetMode === config.activeMode) {
+        applyLightVisuals(getTargetLightForDb(linearPowerToCalibratedSpl(slowLinearPower)), false);
+      }
     }
 
     /**
@@ -842,7 +1069,7 @@
       config.activeMode = currentMode;
       savePreferences();
       syncSettingsInputs();
-      applyLightVisuals(getTargetLightForDb(smoothedDb), false);
+      applyLightVisuals(getTargetLightForDb(linearPowerToCalibratedSpl(slowLinearPower)), false);
     }
 
     /**
@@ -852,17 +1079,23 @@
       const modal = document.getElementById('settingsModal');
       if (modal.classList.contains('hidden')) return;
 
+      const slowSpl = linearPowerToCalibratedSpl(slowLinearPower);
       document.getElementById('liveDbReadout').textContent = currentInstantDb;
-      document.getElementById('smoothedDbReadout').textContent = Math.round(smoothedDb);
+      document.getElementById('smoothedDbReadout').textContent = slowSpl.toFixed(1);
 
-      const pct = Math.max(0, Math.min(100, ((smoothedDb - 30) / 70) * 100));
+      const calPreviewDbfsEl = document.getElementById('calPreviewDbfs');
+      if (calPreviewDbfsEl) {
+        calPreviewDbfsEl.textContent = rawDbfs.toFixed(1);
+      }
+
+      const pct = Math.max(0, Math.min(100, ((slowSpl - 30) / 70) * 100));
       const bar = document.getElementById('calLiveBar');
       bar.style.width = pct + '%';
 
       const preset = config.presets[config.activeMode];
-      if (smoothedDb >= preset.red) {
+      if (slowSpl >= preset.red) {
         bar.className = 'h-full bg-red-500 transition-all duration-75';
-      } else if (smoothedDb >= preset.yellow) {
+      } else if (slowSpl >= preset.yellow) {
         bar.className = 'h-full bg-amber-400 transition-all duration-75';
       } else {
         bar.className = 'h-full bg-emerald-500 transition-all duration-75';
